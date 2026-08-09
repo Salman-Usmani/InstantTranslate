@@ -93,52 +93,52 @@ export default function DetailsScreen({ query, onClose }: DetailsScreenProps) {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}> 
       <View style={styles.header}>
-        <Text style={styles.title}>Word Details</Text>
-        <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-          <Text style={styles.closeButtonText}>Close</Text>
+        <Text style={[styles.title, { color: colors.text }]}>Word Details</Text>
+        <TouchableOpacity onPress={onClose} style={[styles.closeButton, { backgroundColor: colors.primary }]}> 
+          <Text style={[styles.closeButtonText, { color: colors.buttonText }]}>Close</Text>
         </TouchableOpacity>
       </View>
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#007AFF" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : error ? (
         <View style={styles.center}>
-          <Text style={styles.errorTitle}>No Definitions Found</Text>
-          <Text style={styles.errorMessage}>
+          <Text style={[styles.errorTitle, { color: colors.text }]}>No Definitions Found</Text>
+          <Text style={[styles.errorMessage, { color: colors.text }]}> 
             Sorry pal, we couldn't find definitions for the word you were looking for.
           </Text>
-          <Text style={styles.errorResolution}>
+          <Text style={[styles.errorResolution, { color: colors.label }]}> 
             You can try the search again at later time or head to the web instead.
           </Text>
         </View>
       ) : details ? (
         <ScrollView style={styles.content}>
-          <Text style={styles.word}>{details.word}</Text>
-          {details.pronunciation ? <Text style={styles.pronunciation}>{details.pronunciation}</Text> : null}
-          <Text style={styles.sectionTitle}>Definitions</Text>
+          <Text style={[styles.word, { color: colors.text }]}>{details.word}</Text>
+          {details.pronunciation ? <Text style={[styles.pronunciation, { color: colors.label }]}>{details.pronunciation}</Text> : null}
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Definitions</Text>
           {details.definitions.map((definition, index) => (
-            <Text key={index} style={styles.definition}>
+            <Text key={index} style={[styles.definition, { color: colors.text }]}> 
               {index + 1}. {definition}
             </Text>
           ))}
           {details.example ? (
             <>
-              <Text style={styles.sectionTitle}>Example</Text>
-              <Text style={styles.definition}>{details.example}</Text>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Example</Text>
+              <Text style={[styles.definition, { color: colors.text }]}>{details.example}</Text>
             </>
           ) : null}
           {details.synonyms.length > 0 ? (
             <>
-              <Text style={styles.sectionTitle}>Synonyms</Text>
-              <Text style={styles.definition}>{details.synonyms.join(', ')}</Text>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Synonyms</Text>
+              <Text style={[styles.definition, { color: colors.text }]}>{details.synonyms.join(', ')}</Text>
             </>
           ) : null}
           {details.origin ? (
             <>
-              <Text style={styles.sectionTitle}>Origin / Etymology</Text>
-              <Text style={styles.definition}>{details.origin}</Text>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>Origin / Etymology</Text>
+              <Text style={[styles.definition, { color: colors.text }]}>{details.origin}</Text>
             </>
           ) : null}
         </ScrollView>
@@ -154,7 +154,6 @@ export default function DetailsScreen({ query, onClose }: DetailsScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
     padding: 20,
   },
   header: {
@@ -170,11 +169,9 @@ const styles = StyleSheet.create({
   closeButton: {
     paddingVertical: 8,
     paddingHorizontal: 16,
-    backgroundColor: '#007AFF',
     borderRadius: 16,
   },
   closeButtonText: {
-    color: '#fff',
     fontWeight: '600',
   },
   center: {
@@ -190,19 +187,16 @@ const styles = StyleSheet.create({
   errorTitle: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#C62828',
     marginBottom: 8,
     textAlign: 'center',
   },
   errorMessage: {
     fontSize: 16,
-    color: '#333',
     marginBottom: 8,
     textAlign: 'center',
   },
   errorResolution: {
     fontSize: 14,
-    color: '#666',
     textAlign: 'center',
   },
   content: {
@@ -215,7 +209,6 @@ const styles = StyleSheet.create({
   },
   pronunciation: {
     fontSize: 16,
-    color: '#666',
     marginBottom: 16,
   },
   sectionTitle: {
@@ -226,7 +219,6 @@ const styles = StyleSheet.create({
   },
   definition: {
     fontSize: 16,
-    color: '#111',
     lineHeight: 24,
     marginBottom: 8,
   },

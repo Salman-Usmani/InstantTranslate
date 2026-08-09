@@ -15,6 +15,12 @@ type ThemeContextValue = {
     primary: string;
     secondary: string;
     muted: string;
+    inputBackground: string;
+    inputText: string;
+    border: string;
+    buttonText: string;
+    buttonSecondaryBackground: string;
+    overlay: string;
   };
 };
 
@@ -39,6 +45,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         primary: '#0EA5E9',
         secondary: '#1F2937',
         muted: '#9AA7B2',
+        inputBackground: '#111827',
+        inputText: '#F8FAFC',
+        border: '#334155',
+        buttonText: '#FFFFFF',
+        buttonSecondaryBackground: '#1F2937',
+        overlay: 'rgba(0, 0, 0, 0.22)',
       };
     }
     return {
@@ -49,6 +61,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       primary: '#007AFF',
       secondary: '#F4F4F4',
       muted: '#6B7280',
+      inputBackground: '#F3F4F8',
+      inputText: '#111827',
+      border: '#D1D5DB',
+      buttonText: '#FFFFFF',
+      buttonSecondaryBackground: '#F4F4F4',
+      overlay: 'rgba(0, 0, 0, 0.22)',
     };
   }, [colorScheme]);
 

@@ -9,7 +9,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Linking,
   StatusBar,
-  useColorScheme
+  useColorScheme,
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from './src/theme';
@@ -93,10 +93,6 @@ function AppContent({
   detailsQuery,
   onClearDetails,
 }: AppContentProps) {
-
-  console.log(isPopup)
-  console.log(selectedText)
-  console.log(detailsQuery)
 
   if (detailsQuery) {
     return <DetailsScreen query={detailsQuery} onClose={onClearDetails} />;

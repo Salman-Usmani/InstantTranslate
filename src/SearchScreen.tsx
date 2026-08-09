@@ -36,15 +36,17 @@ export default function SearchScreen() {
         Enter a word, phrase, or sentence to get definitions, examples, and synonyms.
       </Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, { backgroundColor: colors.inputBackground, color: colors.inputText, borderColor: colors.border }]}
         value={query}
         onChangeText={setQuery}
         placeholder="Type a word or phrase"
+        placeholderTextColor={colors.label}
+        selectionColor={colors.primary}
         returnKeyType="search"
         onSubmitEditing={onSubmit}
       />
-      <TouchableOpacity style={styles.searchButton} activeOpacity={0.8} onPress={onSubmit}>
-        <Text style={styles.searchButtonText}>Search</Text>
+      <TouchableOpacity style={[styles.searchButton, { backgroundColor: colors.primary }]} activeOpacity={0.8} onPress={onSubmit}>
+        <Text style={[styles.searchButtonText, { color: colors.buttonText }]}>Search</Text>
       </TouchableOpacity>
       <View style={styles.themeRow}>
         <Text style={[styles.themeLabel, { color: colors.label }]}>Theme</Text>
@@ -56,8 +58,8 @@ export default function SearchScreen() {
       </View>
       {searching ? (
         <View style={styles.status}>
-          <ActivityIndicator size="small" color="#007AFF" />
-          <Text style={styles.statusText}>Searching…</Text>
+          <ActivityIndicator size="small" color={colors.primary} />
+          <Text style={[styles.statusText, { color: colors.text }]}>Searching…</Text>
         </View>
       ) : null}
       {submittedQuery ? (
@@ -66,7 +68,7 @@ export default function SearchScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.emptyState}>
-          <Text style={styles.emptyStateText}>
+          <Text style={[styles.emptyStateText, { color: colors.muted }]}> 
             Search for any English word or phrase to see definitions and examples.
           </Text>
         </ScrollView>
@@ -78,7 +80,6 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
     padding: 20,
   },
   heading: {
@@ -88,26 +89,23 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 16,
-    color: '#555',
     marginBottom: 20,
   },
   input: {
-    backgroundColor: '#F3F4F8',
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
     marginBottom: 12,
+    borderWidth: 1,
   },
   searchButton: {
-    backgroundColor: '#007AFF',
     borderRadius: 16,
     paddingVertical: 14,
     alignItems: 'center',
     marginBottom: 20,
   },
   searchButtonText: {
-    color: '#fff',
     fontSize: 16,
     fontWeight: '700',
   },
@@ -118,7 +116,6 @@ const styles = StyleSheet.create({
   },
   statusText: {
     marginLeft: 8,
-    color: '#333',
   },
   resultsContainer: {
     flex: 1,
@@ -129,7 +126,6 @@ const styles = StyleSheet.create({
   },
   emptyStateText: {
     fontSize: 16,
-    color: '#777',
     textAlign: 'center',
   },
   themeRow: {
@@ -145,7 +141,6 @@ const styles = StyleSheet.create({
   },
   themeButtons: {
     flexDirection: 'row',
-    gap: 8,
   },
   themeButton: {
     paddingHorizontal: 10,
