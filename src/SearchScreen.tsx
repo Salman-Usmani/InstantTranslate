@@ -1,0 +1,157 @@
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Keyboard,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import DetailsScreen from './DetailsScreen';
+import { useTheme } from './theme';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+export default function SearchScreen() {
+  const { colors, mode, setMode } = useTheme();
+  const [query, setQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
+
+  const onSubmit = () => {
+    if (!query.trim()) {
+      return;
+    }
+    setSearching(true);
+    setSubmittedQuery(query.trim());
+    Keyboard.dismiss();
+    setSearching(false);
+  };
+
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}> 
+      <Text style={[styles.heading, { color: colors.text }]}>Instant Translate</Text>
+      <Text style={[styles.description, { color: colors.label }]}>
+        Enter a word, phrase, or sentence to get definitions, examples, and synonyms.
+      </Text>
+      <TextInput
+        style={styles.input}
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Type a word or phrase"
+        returnKeyType="search"
+        onSubmitEditing={onSubmit}
+      />
+      <TouchableOpacity style={styles.searchButton} activeOpacity={0.8} onPress={onSubmit}>
+        <Text style={styles.searchButtonText}>Search</Text>
+      </TouchableOpacity>
+      <View style={styles.themeRow}>
+        <Text style={[styles.themeLabel, { color: colors.label }]}>Theme</Text>
+        <View style={styles.themeButtons}>
+          <TouchableOpacity onPress={() => setMode('system')} style={styles.themeButton}><Text style={{ color: colors.text }}>System</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => setMode('light')} style={styles.themeButton}><Text style={{ color: colors.text }}>Light</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => setMode('dark')} style={styles.themeButton}><Text style={{ color: colors.text }}>Dark</Text></TouchableOpacity>
+        </View>
+      </View>
+      {searching ? (
+        <View style={styles.status}>
+          <ActivityIndicator size="small" color="#007AFF" />
+          <Text style={styles.statusText}>Searching…</Text>
+        </View>
+      ) : null}
+      {submittedQuery ? (
+        <View style={styles.resultsContainer}>
+            <DetailsScreen query={submittedQuery} onClose={() => setSubmittedQuery(null)} />
+        </View>
+      ) : (
+        <ScrollView contentContainerStyle={styles.emptyState}>
+          <Text style={styles.emptyStateText}>
+            Search for any English word or phrase to see definitions and examples.
+          </Text>
+        </ScrollView>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+    padding: 20,
+  },
+  heading: {
+    fontSize: 28,
+    fontWeight: '800',
+    marginBottom: 10,
+  },
+  description: {
+    fontSize: 16,
+    color: '#555',
+    marginBottom: 20,
+  },
+  input: {
+    backgroundColor: '#F3F4F8',
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 16,
+    marginBottom: 12,
+  },
+  searchButton: {
+    backgroundColor: '#007AFF',
+    borderRadius: 16,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  searchButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  status: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  statusText: {
+    marginLeft: 8,
+    color: '#333',
+  },
+  resultsContainer: {
+    flex: 1,
+  },
+  emptyState: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  emptyStateText: {
+    fontSize: 16,
+    color: '#777',
+    textAlign: 'center',
+  },
+  themeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 12,
+    marginBottom: 12,
+  },
+  themeLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  themeButtons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  themeButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: 'transparent',
+    marginLeft: 8,
+  },
+});
