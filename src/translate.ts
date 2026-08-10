@@ -54,7 +54,7 @@ export async function translateWithLibre(sourceText: string) {
   let result;
   try {
     result = JSON.parse(responseText);
-  } catch (error) {
+  } catch {
     throw new Error(`LibreTranslate returned invalid JSON: ${responseText.slice(0, 200)}`);
   }
 
@@ -75,7 +75,7 @@ export async function translateWithGoogle(sourceText: string) {
   let result;
   try {
     result = JSON.parse(responseText);
-  } catch (error) {
+  } catch {
     throw new Error(`Google fallback returned invalid JSON: ${responseText.slice(0, 200)}`);
   }
 

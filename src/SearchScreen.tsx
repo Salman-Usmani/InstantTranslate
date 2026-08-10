@@ -9,22 +9,23 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import DetailsScreen from './DetailsScreen';
 import { useTheme } from './theme';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SearchScreen() {
-  const { colors, mode, setMode } = useTheme();
+  const { colors, setMode } = useTheme();
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
 
-  const onSubmit = () => {
-    if (!query.trim()) {
+  const onSubmit =() => {
+    const trimmedQuery = query.trim();
+    if (!trimmedQuery) {
       return;
     }
     setSearching(true);
-    setSubmittedQuery(query.trim());
+    setSubmittedQuery(trimmedQuery);
     Keyboard.dismiss();
     setSearching(false);
   };
@@ -44,8 +45,12 @@ export default function SearchScreen() {
         selectionColor={colors.primary}
         returnKeyType="search"
         onSubmitEditing={onSubmit}
+        autoCapitalize="none"
+        autoCorrect={false}
+        accessibilityLabel="Search input"
+        accessibilityHint="Enter a word or phrase to look up"
       />
-      <TouchableOpacity style={[styles.searchButton, { backgroundColor: colors.primary }]} activeOpacity={0.8} onPress={onSubmit}>
+      <TouchableOpacity style={[styles.searchButton, { backgroundColor: colors.primary }]} activeOpacity={0.8} onPress={onSubmit} accessibilityRole="button" accessibilityLabel="Search for definitions">
         <Text style={[styles.searchButtonText, { color: colors.buttonText }]}>Search</Text>
       </TouchableOpacity>
       <View style={styles.themeRow}>
@@ -59,7 +64,7 @@ export default function SearchScreen() {
       {searching ? (
         <View style={styles.status}>
           <ActivityIndicator size="small" color={colors.primary} />
-          <Text style={[styles.statusText, { color: colors.text }]}>Searching…</Text>
+          <Text style={[styles.statusText, { color: colors.text }]}>Preparing results…</Text>
         </View>
       ) : null}
       {submittedQuery ? (

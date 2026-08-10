@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     BackHandler,
     Linking,
@@ -9,6 +9,7 @@ import {
     View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import NativeDetailsLauncher from './specs/NativeDetailsLauncher';
 import { useTheme } from './theme';
 import { lookupDefinition, translateWithGoogle, translateWithLibre } from './translate';
 
@@ -70,7 +71,7 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
             setTranslation({ translatedText, loading: false });
             return;
           }
-        } catch (fallbackError) {
+        } catch {
           if (active) {
             setTranslation({
               translatedText: '',
@@ -91,12 +92,13 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
     };
   }, [hasText, text]);
 
-  const translationLabel = useMemo(() => {
-    if (translation.loading) return 'Translating...';
-    if (translation.error) return 'Translation failed';
-    if (translation.definition) return 'Definition';
-    return 'Translation';
-  }, [translation.definition, translation.error, translation.loading]);
+  const translationLabel = translation.loading
+    ? 'Translating...'
+    : translation.error
+      ? 'Translation failed'
+      : translation.definition
+        ? 'Definition'
+        : 'Translation';
 
   const onShare = async () => {
     try {
@@ -119,12 +121,9 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
       : (translation.translatedText?.trim() || text);
 
     try {
-      const { DetailsLauncher } = require('react-native').NativeModules;
-      if (DetailsLauncher && typeof DetailsLauncher.openDetails === 'function') {
-        DetailsLauncher.openDetails(detailsQuery);
-        return;
-      }
-    } catch (_e) {
+      NativeDetailsLauncher.openDetails(detailsQuery);
+      return;
+    } catch {
       // fall back to Linking
     }
 
@@ -158,13 +157,13 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
         </Text>
 
         <View style={styles.actions}>
-          <TouchableOpacity style={[styles.button, { backgroundColor: colors.primary }]} activeOpacity={0.8} onPress={onDetails}>
+          <TouchableOpacity style={[styles.button, { backgroundColor: colors.primary }]} activeOpacity={0.8} onPress={onDetails} accessibilityRole="button" accessibilityLabel="Show more details">
             <Text style={[styles.buttonText, { color: colors.buttonText }]}>More details</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.button, { backgroundColor: colors.primary }]} activeOpacity={0.8} onPress={onShare}>
+          <TouchableOpacity style={[styles.button, { backgroundColor: colors.primary }]} activeOpacity={0.8} onPress={onShare} accessibilityRole="button" accessibilityLabel="Share translation">
             <Text style={[styles.buttonText, { color: colors.buttonText }]}>Share</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.button, { backgroundColor: colors.buttonSecondaryBackground }]} activeOpacity={0.8} onPress={onClose}>
+          <TouchableOpacity style={[styles.button, { backgroundColor: colors.buttonSecondaryBackground }]} activeOpacity={0.8} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close translation popup">
             <Text style={[styles.buttonText, { color: colors.text }]}>Close</Text>
           </TouchableOpacity>
         </View>

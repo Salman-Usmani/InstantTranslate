@@ -12,10 +12,11 @@ import {
   useColorScheme,
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ThemeProvider } from './src/theme';
+import { resolveRouteState } from './src/app/launch';
 import DetailsScreen from './src/DetailsScreen';
 import PopupScreen from './src/PopupScreen';
 import SearchScreen from './src/SearchScreen';
+import { ThemeProvider } from './src/theme';
 
 type AppProps = {
   isPopup?: boolean;
@@ -34,32 +35,9 @@ function App(props: AppProps) {
 
   useEffect(() => {
     const parseUrl = (rawUrl?: string | null) => {
-      if (!rawUrl) {
-        return;
-      }
-
-      let url = rawUrl;
-      const intentIndex = rawUrl.indexOf('#Intent');
-      if (intentIndex !== -1) {
-        url = rawUrl.substring(0, intentIndex);
-      }
-
-      if (url.startsWith('intent://')) {
-        url = url.replace(/^intent:.*?\/\//, 'instanttranslate://');
-      }
-
-      try {
-        const parsed = new URL(url);
-        const isDetailsHost = parsed.host === 'details';
-        const isDetailsPath = parsed.pathname === '/details' || parsed.pathname === 'details';
-        if (isDetailsHost || isDetailsPath) {
-          setDetailsQuery(parsed.searchParams.get('query') ?? undefined);
-        }
-      } catch {
-        const match = /[?&]query=([^&]+)/.exec(rawUrl);
-        if (match) {
-          setDetailsQuery(decodeURIComponent(match[1]));
-        }
+      const route = resolveRouteState(rawUrl);
+      if (route.detailsQuery) {
+        setDetailsQuery(route.detailsQuery);
       }
     };
 
