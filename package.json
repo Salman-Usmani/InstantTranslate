@@ -45,6 +45,11 @@
     "jsSrcsDir": "src",
     "android": {
       "javaPackageName": "com.instanttranslate"
+    },
+    "ios": {
+      "modulesProvider": {
+        "DetailsLauncher": "DetailsLauncher"
+      }
     }
   }
 }

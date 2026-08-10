@@ -1,16 +1,31 @@
 package com.instanttranslate
 
-import com.facebook.react.ReactPackage
+import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
-import com.facebook.react.uimanager.ViewManager
+import com.facebook.react.module.model.ReactModuleInfo
+import com.facebook.react.module.model.ReactModuleInfoProvider
 
-class DetailsLauncherPackage : ReactPackage {
-  override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> {
-    return listOf(DetailsLauncherModule(reactContext))
-  }
+class DetailsLauncherPackage : BaseReactPackage() {
 
-  override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> {
-    return emptyList()
+  override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? =
+      if (name == NativeDetailsLauncherSpec.NAME) {
+        DetailsLauncherModule(reactContext)
+      } else {
+        null
+      }
+
+  override fun getReactModuleInfoProvider(): ReactModuleInfoProvider = ReactModuleInfoProvider {
+    mapOf(
+        NativeDetailsLauncherSpec.NAME to
+            ReactModuleInfo(
+                name = NativeDetailsLauncherSpec.NAME,
+                className = DetailsLauncherModule::class.java.name,
+                canOverrideExistingModule = false,
+                needsEagerInit = false,
+                isCxxModule = false,
+                isTurboModule = true,
+            ),
+    )
   }
 }

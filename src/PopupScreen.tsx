@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
     BackHandler,
-    Linking,
     Share,
     StyleSheet,
     Text,
@@ -111,7 +110,7 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
     }
   };
 
-  const onDetails = async () => {
+  const onDetails = () => {
     if (translation.loading) {
       return;
     }
@@ -120,19 +119,7 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
       ? text
       : (translation.translatedText?.trim() || text);
 
-    try {
-      NativeDetailsLauncher.openDetails(detailsQuery);
-      return;
-    } catch {
-      // fall back to Linking
-    }
-
-    const url = `instanttranslate://details?query=${encodeURIComponent(detailsQuery)}`;
-    try {
-      await Linking.openURL(url);
-    } catch {
-      // ignore deep-link failure
-    }
+    NativeDetailsLauncher.openDetails(detailsQuery);
   };
 
   const onClose = () => {
