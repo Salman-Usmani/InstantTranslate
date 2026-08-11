@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { fetchDictionaryEntry } from '../services';
-import type { DictionaryEntry } from '../services';
+import { fetchDictionaryEntry } from '../services/dictionary';
+import type { DictionaryEntry } from '../services/dictionary';
 
 export function useDictionaryLookup(query: string) {
   const [entry, setEntry] = useState<DictionaryEntry | null>(null);

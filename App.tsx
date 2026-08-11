@@ -16,7 +16,7 @@ import { resolveRouteState } from './src/app/launch';
 import DetailsScreen from './src/screens/DetailsScreen';
 import PopupScreen from './src/screens/PopupScreen';
 import SearchScreen from './src/screens/SearchScreen';
-import { ThemeProvider } from './src/theme';
+import { ThemeProvider } from './src/context/ThemeContext';
 
 type AppProps = {
   isPopup?: boolean;

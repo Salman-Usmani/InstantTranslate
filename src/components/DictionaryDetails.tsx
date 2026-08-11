@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useTheme } from '../../../theme';
-import type { DictionaryEntry } from '../services';
+import { useTheme } from '../context/ThemeContext';
+import type { DictionaryEntry } from '../services/dictionary';
 
 type DictionaryDetailsProps = {
   loading: boolean;

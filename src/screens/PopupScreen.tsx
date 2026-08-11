@@ -9,10 +9,10 @@ import {
     View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import LanguageSelector from '../LanguageSelector';
+import LanguageSelector from '../components/LanguageSelector';
 import NativeDetailsLauncher from '../specs/NativeDetailsLauncher';
-import { useTheme } from '../theme';
-import { lookupDefinition, translateWithGoogle, translateWithLibre } from '../translate';
+import { useTheme } from '../context/ThemeContext';
+import { lookupDefinition, translateWithGoogle, translateWithLibre } from '../services/translate';
 
 type PopupScreenProps = {
   selectedText: string;

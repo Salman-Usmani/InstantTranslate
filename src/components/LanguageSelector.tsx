@@ -8,9 +8,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { AUTO_DETECT, LANGUAGES, getLanguageName } from './languages';
-import type { Language } from './languages';
-import { useTheme } from './theme';
+import { AUTO_DETECT, LANGUAGES, getLanguageName } from '../constants/languages';
+import type { Language } from '../constants/languages';
+import { useTheme } from '../context/ThemeContext';
 
 type LanguageSelectorProps = {
   value: string;

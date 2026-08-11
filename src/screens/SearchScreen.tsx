@@ -11,9 +11,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DetailsScreen from './DetailsScreen';
-import LanguageSelector from '../LanguageSelector';
-import { useTheme } from '../theme';
-import { translateText } from '../translate';
+import LanguageSelector from '../components/LanguageSelector';
+import { useTheme } from '../context/ThemeContext';
+import { translateText } from '../services/translate';
 
 type Mode = 'translate' | 'dictionary';
 
