@@ -9,6 +9,7 @@
     "start": "react-native start",
     "test": "jest",
     "clean": "cd android && ./gradlew clean && cd ..",
+    "delnodes": "del /f /q yarn.lock && rmdir /s /q node_modules",
     "apk": "cd android && ./gradlew assembleRelease && cd ..",
     "typecheck": "tsc --noEmit"
   },
