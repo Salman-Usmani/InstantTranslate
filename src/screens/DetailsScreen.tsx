@@ -1,6 +1,6 @@
 import React from 'react';
-import { useDictionaryLookup } from './features/dictionary/hooks/useDictionaryLookup';
-import { DictionaryDetails } from './features/dictionary/components/DictionaryDetails';
+import { useDictionaryLookup } from '../features/dictionary/hooks/useDictionaryLookup';
+import { DictionaryDetails } from '../features/dictionary/components/DictionaryDetails';
 
 type DetailsScreenProps = {
   query: string;

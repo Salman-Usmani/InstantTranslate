@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
     BackHandler,
+    Pressable,
     Share,
     StyleSheet,
     Text,
@@ -8,9 +9,10 @@ import {
     View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import NativeDetailsLauncher from './specs/NativeDetailsLauncher';
-import { useTheme } from './theme';
-import { lookupDefinition, translateWithGoogle, translateWithLibre } from './translate';
+import LanguageSelector from '../LanguageSelector';
+import NativeDetailsLauncher from '../specs/NativeDetailsLauncher';
+import { useTheme } from '../theme';
+import { lookupDefinition, translateWithGoogle, translateWithLibre } from '../translate';
 
 type PopupScreenProps = {
   selectedText: string;
@@ -30,6 +32,7 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
     translatedText: '',
     loading: false,
   });
+  const [targetLang, setTargetLang] = useState('en');
 
   const hasText = !!text;
   const displayText = hasText ? text : 'No text available.';
@@ -43,29 +46,31 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
     async function fetchTranslation() {
       setTranslation({ translatedText: '', loading: true });
 
-      try {
-        const definition = await lookupDefinition(text);
-        if (active) {
-          setTranslation({
-            translatedText: definition,
-            definition,
-            loading: false,
-          });
-          return;
+      if (targetLang === 'en') {
+        try {
+          const definition = await lookupDefinition(text);
+          if (active) {
+            setTranslation({
+              translatedText: definition,
+              definition,
+              loading: false,
+            });
+            return;
+          }
+        } catch {
+          // word not found as dictionary entry, fall back to translation.
         }
-      } catch {
-        // word not found as dictionary entry, fall back to translation.
       }
 
       try {
-        const translatedText = await translateWithLibre(text);
+        const translatedText = await translateWithLibre(text, targetLang);
         if (active) {
           setTranslation({ translatedText, loading: false });
           return;
         }
       } catch (primaryError) {
         try {
-          const translatedText = await translateWithGoogle(text);
+          const translatedText = await translateWithGoogle(text, targetLang);
           if (active) {
             setTranslation({ translatedText, loading: false });
             return;
@@ -89,7 +94,7 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
     return () => {
       active = false;
     };
-  }, [hasText, text]);
+  }, [hasText, text, targetLang]);
 
   const translationLabel = translation.loading
     ? 'Translating...'
@@ -128,11 +133,20 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
 
   return (
     <SafeAreaView style={[styles.overlay, { backgroundColor: colors.overlay }]}>
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={onClose}
+        accessibilityRole="button"
+        accessibilityLabel="Dismiss popup"
+      />
       <View style={[styles.card, { backgroundColor: colors.card }]}> 
         <Text style={[styles.title,{ color: colors.text }]}>Instant Translate</Text>
 
         <Text style={[styles.label, { color: colors.label }]}>Selected Text</Text>
         <Text style={[styles.text, { color: colors.text }]}> {displayText}</Text>
+
+        <Text style={[styles.label, { color: colors.label }]}>Translate to</Text>
+        <LanguageSelector value={targetLang} onChange={setTargetLang} />
 
         <Text style={[styles.label, { color: colors.label }]}>{translationLabel}</Text>
         <Text style={[styles.text, { color: colors.text }]}> 

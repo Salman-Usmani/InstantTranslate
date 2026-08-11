@@ -13,9 +13,9 @@ import {
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { resolveRouteState } from './src/app/launch';
-import DetailsScreen from './src/DetailsScreen';
-import PopupScreen from './src/PopupScreen';
-import SearchScreen from './src/SearchScreen';
+import DetailsScreen from './src/screens/DetailsScreen';
+import PopupScreen from './src/screens/PopupScreen';
+import SearchScreen from './src/screens/SearchScreen';
 import { ThemeProvider } from './src/theme';
 
 type AppProps = {

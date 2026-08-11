@@ -1,5 +1,4 @@
 export const TRANSLATE_API = 'https://libretranslate.de/translate';
-export const TARGET_LANGUAGE = 'en';
 export const DICTIONARY_API = 'https://api.dictionaryapi.dev/api/v2/entries/en/';
 
 type DictionaryResult = {
@@ -32,7 +31,11 @@ export async function lookupDefinition(sourceText: string) {
   return definition;
 }
 
-export async function translateWithLibre(sourceText: string) {
+export async function translateWithLibre(
+  sourceText: string,
+  targetLanguage: string,
+  sourceLanguage?: string,
+): Promise<string> {
   const response = await fetch(TRANSLATE_API, {
     method: 'POST',
     headers: {
@@ -40,8 +43,8 @@ export async function translateWithLibre(sourceText: string) {
     },
     body: JSON.stringify({
       q: sourceText,
-      source: 'auto',
-      target: TARGET_LANGUAGE,
+      source: sourceLanguage || 'auto',
+      target: targetLanguage,
       format: 'text',
     }),
   });
@@ -61,10 +64,14 @@ export async function translateWithLibre(sourceText: string) {
   return result.translatedText || '';
 }
 
-export async function translateWithGoogle(sourceText: string) {
-  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${TARGET_LANGUAGE}&dt=t&q=${encodeURIComponent(
-    sourceText,
-  )}`;
+export async function translateWithGoogle(
+  sourceText: string,
+  targetLanguage: string,
+  sourceLanguage?: string,
+): Promise<string> {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${
+    sourceLanguage || 'auto'
+  }&tl=${targetLanguage}&dt=t&q=${encodeURIComponent(sourceText)}`;
   const response = await fetch(url);
   const responseText = await response.text();
 
@@ -85,4 +92,24 @@ export async function translateWithGoogle(sourceText: string) {
   }
 
   return sentences.map((segment: any) => segment?.[0] || '').join('');
+}
+
+/**
+ * Translates a word, phrase, or sentence into the target language.
+ * Uses LibreTranslate first and falls back to Google Translate.
+ */
+export async function translateText(
+  sourceText: string,
+  targetLanguage: string = 'en',
+  sourceLanguage?: string,
+): Promise<string> {
+  try {
+    return await translateWithLibre(sourceText, targetLanguage, sourceLanguage);
+  } catch (primaryError) {
+    try {
+      return await translateWithGoogle(sourceText, targetLanguage, sourceLanguage);
+    } catch {
+      throw primaryError;
+    }
+  }
 }

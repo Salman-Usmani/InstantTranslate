@@ -11,7 +11,9 @@ class DetailsLauncherModule(reactContext: ReactApplicationContext) : NativeDetai
     val context = reactApplicationContext.applicationContext
     val uri = Uri.parse("instanttranslate://details?query=${Uri.encode(query ?: "")}")
     val intent = Intent(Intent.ACTION_VIEW, uri).apply {
-      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      // Clear any existing task so MainActivity is recreated and its launch options
+      // (detailsQuery) are applied instead of the stale instance being reused.
+      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
       putExtra("detailsQuery", query)
     }
     context.startActivity(intent)
