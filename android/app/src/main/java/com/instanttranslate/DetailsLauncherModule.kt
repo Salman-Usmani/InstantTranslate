@@ -24,4 +24,10 @@ class DetailsLauncherModule(reactContext: ReactApplicationContext) : NativeDetai
       // Popup activity may already be gone; nothing to close.
     }
   }
+
+  override fun closePopup() {
+    reactApplicationContext.runOnUiQueueThread {
+      reactApplicationContext.currentActivity?.finish()
+    }
+  }
 }

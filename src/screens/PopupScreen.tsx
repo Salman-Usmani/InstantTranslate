@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-    BackHandler,
     Pressable,
     Share,
     StyleSheet,
@@ -128,7 +127,7 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
   };
 
   const onClose = () => {
-    BackHandler.exitApp();
+    NativeDetailsLauncher.closePopup();
   };
 
   return (
@@ -189,7 +188,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.12,
     shadowRadius: 20,
     elevation: 10,
-    borderWidth: 1,
   },
   title: {
     fontSize: 20,
