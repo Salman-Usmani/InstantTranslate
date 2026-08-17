@@ -17,13 +17,14 @@ export default function TranslateMode() {
   const [targetLang, setTargetLang] = useState('en');
   const { translation, loading, error, translate } = useTranslation();
 
+  console.log('translation', translation)
   const onSubmit = () => {
     Keyboard.dismiss();
     translate(query, targetLang, sourceLang === 'auto' ? undefined : sourceLang);
   };
 
   return (
-    <View>
+    <View style={styles.container}>
       <View style={styles.languageRow}>
         <View style={styles.languageField}>
           <Text style={[styles.languageLabel, { color: colors.label }]}>From</Text>
@@ -88,6 +89,9 @@ export default function TranslateMode() {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   languageRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -129,9 +133,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   resultBox: {
+    flex: 1,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
+    borderWidth: 1
   },
   resultLabel: {
     fontSize: 13,

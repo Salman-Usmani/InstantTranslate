@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
-    Pressable,
-    Share,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View
+  Pressable,
+  Share,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LanguageSelector from '../components/LanguageSelector';
@@ -138,23 +138,29 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
         accessibilityRole="button"
         accessibilityLabel="Dismiss popup"
       />
-      <View style={[styles.card, { backgroundColor: colors.card }]}> 
-        <Text style={[styles.title,{ color: colors.text }]}>Instant Translate</Text>
+      <View style={[styles.card, { backgroundColor: colors.card }]}>
+        <Text style={[styles.title, { color: colors.text }]}>Instant Translate</Text>
 
-        <Text style={[styles.label, { color: colors.label }]}>Selected Text</Text>
-        <Text style={[styles.text, { color: colors.text }]}> {displayText}</Text>
+        <View style={styles.section}>
+          <Text style={[styles.label, { color: colors.label }]}>Selected Text</Text>
+          <Text style={[styles.text, { color: colors.text }]}> {displayText}</Text>
+        </View>
 
-        <Text style={[styles.label, { color: colors.label }]}>Translate to</Text>
-        <LanguageSelector value={targetLang} onChange={setTargetLang} />
+        <View style={styles.section}>
+          <Text style={[styles.label, { color: colors.label }]}>Translate to</Text>
+          <LanguageSelector value={targetLang} onChange={setTargetLang} />
+        </View>
 
-        <Text style={[styles.label, { color: colors.label }]}>{translationLabel}</Text>
-        <Text style={[styles.text, { color: colors.text }]}> 
-          {translation.loading
-            ? 'Loading…'
-            : translation.error
-            ? translation.error
-            : translation.definition || translation.translatedText || 'No translation available.'}
-        </Text>
+        <View style={styles.section}>
+          <Text style={[styles.label, { color: colors.label }]}>{translationLabel}</Text>
+          <Text style={[styles.text, { color: colors.text }]}>
+            {translation.loading
+              ? 'Loading…'
+              : translation.error
+                ? translation.error
+                : translation.definition || translation.translatedText || 'No translation available.'}
+          </Text>
+        </View>
 
         <View style={styles.actions}>
           <TouchableOpacity style={[styles.button, { backgroundColor: colors.primary }]} activeOpacity={0.8} onPress={onDetails} accessibilityRole="button" accessibilityLabel="Show more details">
@@ -188,19 +194,24 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.12,
     shadowRadius: 20,
     elevation: 10,
+    gap: 10
+
   },
   title: {
     fontSize: 20,
     fontWeight: '700',
-    marginBottom: 12,
+    marginBottom: 5,
+  },
+  section: {
+    gap: 5,
+    marginBottom: 10,
+
   },
   label: {
     fontSize: 14,
-    marginBottom: 8,
   },
   text: {
     fontSize: 18,
-    marginBottom: 20,
   },
   actions: {
     flexDirection: 'column',

@@ -46,7 +46,7 @@ export default function ModeToggle({ options, activeKey, onChange, colors }: Mod
 const styles = StyleSheet.create({
   modeToggle: {
     flexDirection: 'row',
-    marginBottom: 16,
+  
     borderRadius: 12,
     overflow: 'hidden',
   },

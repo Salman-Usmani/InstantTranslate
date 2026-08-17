@@ -16,7 +16,7 @@ export default function DictionaryMode() {
   };
 
   return (
-    <View>
+    <View style={styles.container}>
       <TextInput
         style={[
           styles.input,
@@ -61,6 +61,10 @@ export default function DictionaryMode() {
 }
 
 const styles = StyleSheet.create({
+  
+  container: {
+    flex: 1,
+  },
   input: {
     borderRadius: 16,
     paddingHorizontal: 16,
