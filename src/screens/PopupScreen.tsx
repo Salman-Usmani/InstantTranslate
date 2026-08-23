@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Pressable,
   Share,
@@ -36,64 +36,68 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
   const hasText = !!text;
   const displayText = hasText ? text : 'No text available.';
 
-  useEffect(() => {
+  // Attempt token: only the latest invocation may update state, so stale
+  // responses (unmounts, language changes, newer retries) are discarded.
+  const attemptRef = useRef(0);
+
+  const runTranslation = useCallback(async () => {
     if (!hasText) {
       return;
     }
+    const attempt = ++attemptRef.current;
+    const isCurrent = () => attempt === attemptRef.current;
 
-    let active = true;
-    async function fetchTranslation() {
-      setTranslation({ translatedText: '', loading: true });
+    setTranslation({ translatedText: '', loading: true });
 
-      if (targetLang === 'en') {
-        try {
-          const definition = await lookupDefinition(text);
-          if (active) {
-            setTranslation({
-              translatedText: definition,
-              definition,
-              loading: false,
-            });
-            return;
-          }
-        } catch {
-          // word not found as dictionary entry, fall back to translation.
-        }
-      }
-
+    if (targetLang === 'en') {
       try {
-        const translatedText = await translateWithLibre(text, targetLang);
-        if (active) {
-          setTranslation({ translatedText, loading: false });
+        const definition = await lookupDefinition(text);
+        if (isCurrent()) {
+          setTranslation({
+            translatedText: definition,
+            definition,
+            loading: false,
+          });
           return;
         }
-      } catch (primaryError) {
-        try {
-          const translatedText = await translateWithGoogle(text, targetLang);
-          if (active) {
-            setTranslation({ translatedText, loading: false });
-            return;
-          }
-        } catch {
-          if (active) {
-            setTranslation({
-              translatedText: '',
-              loading: false,
-              error:
-                primaryError instanceof Error
-                  ? primaryError.message
-                  : 'Translation failed',
-            });
-          }
-        }
+      } catch {
+        // word not found as dictionary entry, fall back to translation.
       }
     }
 
-    fetchTranslation();
-    return () => {
-      active = false;
-    };
+    try {
+      const translatedText = await translateWithLibre(text, targetLang);
+      if (isCurrent()) {
+        setTranslation({ translatedText, loading: false });
+        return;
+      }
+    } catch (primaryError) {
+      try {
+        const translatedText = await translateWithGoogle(text, targetLang);
+        if (isCurrent()) {
+          setTranslation({ translatedText, loading: false });
+          return;
+        }
+      } catch {
+        if (isCurrent()) {
+          setTranslation({
+            translatedText: '',
+            loading: false,
+            error:
+              primaryError instanceof Error
+                ? primaryError.message
+                : 'Translation failed',
+          });
+        }
+      }
+    }
   }, [hasText, text, targetLang]);
+
+  useEffect(() => {
+    // No cleanup needed: every new invocation (dep change or retry) bumps
+    // the attempt token, discarding any still-in-flight older attempt.
+    runTranslation();
+  }, [runTranslation]);
 
   const translationLabel = translation.loading
     ? 'Translating...'
@@ -130,6 +134,10 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
     NativeDetailsLauncher.closePopup();
   };
 
+  const onRetry = () => {
+    runTranslation();
+  };
+
   return (
     <SafeAreaView style={[styles.overlay, { backgroundColor: colors.overlay }]}>
       <Pressable
@@ -160,6 +168,17 @@ export default function PopupScreen({ selectedText }: PopupScreenProps) {
                 ? translation.error
                 : translation.definition || translation.translatedText || 'No translation available.'}
           </Text>
+          {translation.error && !translation.loading ? (
+            <TouchableOpacity
+              style={[styles.retryButton, { backgroundColor: colors.primary }]}
+              activeOpacity={0.8}
+              onPress={onRetry}
+              accessibilityRole="button"
+              accessibilityLabel="Retry translation"
+            >
+              <Text style={[styles.buttonText, { color: colors.buttonText }]}>Retry</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         <View style={styles.actions}>
@@ -212,6 +231,13 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 18,
+  },
+  retryButton: {
+    alignSelf: 'flex-start',
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    marginTop: 6,
   },
   actions: {
     flexDirection: 'column',

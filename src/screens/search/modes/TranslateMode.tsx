@@ -15,9 +15,8 @@ export default function TranslateMode() {
   const [query, setQuery] = useState('');
   const [sourceLang, setSourceLang] = useState('auto');
   const [targetLang, setTargetLang] = useState('en');
-  const { translation, loading, error, translate } = useTranslation();
+  const { translation, loading, error, translate, retry } = useTranslation();
 
-  console.log('translation', translation)
   const onSubmit = () => {
     Keyboard.dismiss();
     translate(query, targetLang, sourceLang === 'auto' ? undefined : sourceLang);
@@ -75,6 +74,17 @@ export default function TranslateMode() {
           <View style={[styles.resultBox, { backgroundColor: colors.card }]}>
             <Text style={[styles.resultLabel, { color: colors.label }]}>Error</Text>
             <Text style={[styles.resultText, { color: colors.text }]}>{error}</Text>
+            {!loading ? (
+              <TouchableOpacity
+                style={[styles.retryButton, { backgroundColor: colors.primary }]}
+                activeOpacity={0.8}
+                onPress={retry}
+                accessibilityRole="button"
+                accessibilityLabel="Retry translation"
+              >
+                <Text style={[styles.searchButtonText, { color: colors.buttonText }]}>Retry</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
         ) : null}
         {translation ? (
@@ -128,6 +138,13 @@ const styles = StyleSheet.create({
   searchButtonText: {
     fontSize: 16,
     fontWeight: '700',
+  },
+  retryButton: {
+    alignSelf: 'flex-start',
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    marginTop: 14,
   },
   resultContainer: {
     flex: 1,

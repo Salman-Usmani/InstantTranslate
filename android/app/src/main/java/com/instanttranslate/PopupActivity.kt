@@ -13,14 +13,10 @@ class PopupActivity : ReactActivity() {
 
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       object : DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled) {
-        override fun getLaunchOptions(): Bundle? {
-          val bundle = Bundle()
-          intent?.let { launchIntent ->
-            val selectedText = launchIntent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
-            bundle.putBoolean("isPopup", true)
-            bundle.putString("selectedText", selectedText?.toString())
-          }
-          return bundle
+        override fun getLaunchOptions(): Bundle = Bundle().apply {
+          val selectedText = intent?.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
+          putBoolean("isPopup", true)
+          putString("selectedText", selectedText?.toString().orEmpty())
         }
       }
 

@@ -21,31 +21,33 @@ class MainActivity : ReactActivity() {
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       object : DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled) {
-        override fun getLaunchOptions(): Bundle? {
-          val bundle = Bundle()
-          intent?.let { launchIntent ->
-            // prefer explicit extra
-            val details = launchIntent.getStringExtra("detailsQuery")
-            if (!details.isNullOrEmpty()) {
-              bundle.putString("detailsQuery", details)
-            } else {
-              // fallback to data URI query param
-              try {
-                val data = launchIntent.data
-                val query = data?.getQueryParameter("query")
-                if (!query.isNullOrEmpty()) {
-                  bundle.putString("detailsQuery", query)
-                }
-              } catch (_: Exception) {
-              }
-            }
-          }
-          return if (bundle.isEmpty) null else bundle
-        }
+        override fun getLaunchOptions(): Bundle? = extractDetailsQuery(intent)
       }
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
+  }
+
+  /**
+   * Pulls the details query out of the incoming intent. Prefers the explicit
+   * "detailsQuery" extra set by [DetailsLauncherModule], and falls back to the
+   * "query" param on the deep-link data URI for genuine external App Links
+   * (e.g. a system share sheet or notification launching the app directly).
+   */
+  internal fun extractDetailsQuery(launchIntent: Intent?): Bundle? {
+    if (launchIntent == null) return null
+
+    val details = launchIntent.getStringExtra("detailsQuery")?.takeUnless { it.isEmpty() }
+      ?: launchIntent.data?.let { data ->
+        try {
+          data.getQueryParameter("query")
+        } catch (_: UnsupportedOperationException) {
+          // Opaque/non-hierarchical URIs don't support query params.
+          null
+        }
+      }?.takeUnless { it.isEmpty() }
+
+    return details?.let { Bundle().apply { putString("detailsQuery", it) } }
   }
 }
